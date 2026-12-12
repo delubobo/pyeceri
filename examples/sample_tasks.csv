@@ -1,0 +1,13 @@
+task_id,task_name,trade,r0,h_m,s,theta_deg,d_m,unprotected_edge
+T01,Roofing_Fig14_Benchmark,roofing,7,10.0,1,20.0,1.40,true
+T02,Steep_Roof_Shingle_Wet,roofing,9,9.5,2,33.7,0.60,true
+T03,Low_Slope_Roof_Membrane,roofing,6,12.0,1,5.0,1.00,true
+T04,Steel_Connector_High_Bay,steel_erection,10,18.5,2,0.0,0.20,true
+T05,Steel_Decking_Leading_Edge,steel_erection,7,16.0,1,0.0,0.25,true
+T06,Steel_Bolting_Guarded_Interior,steel_erection,5,11.0,0,0.0,0.80,false
+T07,Concrete_Slab_Edge_Formwork,concrete,7,8.0,2,0.0,0.50,true
+T08,Concrete_Deck_Pour_Interior,concrete,6,6.0,3,0.0,3.00,false
+T09,Scaffold_Masonry_Guarded,scaffold,8,15.0,1,0.0,2.00,false
+T10,Scaffold_Erection_Unprotected,scaffold,9,12.5,2,0.0,0.30,true
+T11,Steep_Roof_Ice_Upper_Bound,roofing,11,30.0,3,45.0,0.00,true
+T12,Ground_Level_Prefab_Control,general,3,0.0,0,0.0,3.00,false

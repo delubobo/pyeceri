@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyeceri"
+version = "1.0.0"
+description = "Open-source Python reference implementation of the Elevated Construction Ergonomic Risk Index (ECERI) from Lan & Awolusi (2026), Journal of Safety Research."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Roy U. Lan", affiliation = "Western Kentucky University" },
+  { name = "Ibukun G. Awolusi", affiliation = "The University of Texas at San Antonio" },
+]
+keywords = [
+  "ergonomics",
+  "construction-safety",
+  "REBA",
+  "ECERI",
+  "working-at-height",
+  "risk-assessment",
+  "occupational-safety",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+pandas = [
+  "pandas>=2.0.0",
+]
+excel = [
+  "openpyxl>=3.1.0",
+]
+dev = [
+  "pytest>=8.0.0",
+  "pyyaml>=6.0.0",
+  "pandas>=2.0.0",
+  "openpyxl>=3.1.0",
+  "build>=1.0.0",
+]
+
+[project.scripts]
+pyeceri = "pyeceri.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/delubobo/pyeceri"
+Repository = "https://github.com/delubobo/pyeceri"
+Issues = "https://github.com/delubobo/pyeceri/issues"
+Paper = "https://doi.org/10.1016/j.jsr.2026.04.014"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyeceri"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/examples",
+  "/README.md",
+  "/LICENSE",
+  "/CITATION.cff",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
