@@ -110,6 +110,7 @@ def score_dataframe(
             "eceri_band",
             "reclassified_up",
             "dominant_factor",
+            "dominant_factor_display",
             "control_priority",
             "control_emphasis",
             "recommended_control",
@@ -134,11 +135,19 @@ def score_dataframe(
     priorities: list[str] = []
     emphases: list[str] = []
     controls: list[str] = []
-    for band, dom in zip(res["eceri_band"].tolist(), res["dominant_factor"].tolist()):
+    for band, dom, disp in zip(
+        res["eceri_band"].tolist(),
+        res["dominant_factor"].tolist(),
+        res["dominant_factor_display"].tolist(),
+    ):
         rec = get_control_recommendation(str(band), str(dom))
+        ctrl = rec["recommended_control"]
+        if " (Tie)" in str(disp):
+            others = ", ".join(str(disp).replace(" (Tie)", "").split(" / ")[1:])
+            ctrl = f"{ctrl} [Tied driver: also review {others} controls]"
         priorities.append(rec["priority"])
         emphases.append(rec["emphasis"])
-        controls.append(rec["recommended_control"])
+        controls.append(ctrl)
 
     out["control_priority"] = priorities
     out["control_emphasis"] = emphases
@@ -197,6 +206,7 @@ def score_csv(
         "eceri_band",
         "reclassified_up",
         "dominant_factor",
+        "dominant_factor_display",
         "control_priority",
         "control_emphasis",
         "recommended_control",
@@ -230,7 +240,12 @@ def score_csv(
             row_out: dict[str, Any] = dict(base_row)
             band = str(res["eceri_band"][idx])
             dom = str(res["dominant_factor"][idx])
+            disp = str(res["dominant_factor_display"][idx])
             rec = get_control_recommendation(band, dom)
+            ctrl = rec["recommended_control"]
+            if " (Tie)" in disp:
+                others = ", ".join(disp.replace(" (Tie)", "").split(" / ")[1:])
+                ctrl = f"{ctrl} [Tied driver: also review {others} controls]"
 
             row_out.update(
                 {
@@ -256,9 +271,10 @@ def score_csv(
                     "eceri_band": band,
                     "reclassified_up": bool(res["reclassified_up"][idx]),
                     "dominant_factor": dom,
+                    "dominant_factor_display": disp,
                     "control_priority": rec["priority"],
                     "control_emphasis": rec["emphasis"],
-                    "recommended_control": rec["recommended_control"],
+                    "recommended_control": ctrl,
                 }
             )
             scored_rows.append(row_out)

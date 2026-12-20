@@ -116,18 +116,18 @@ summary = summarize_simulation(sim)
 print(summary["phi_mean_pct"], summary["phi_sd_pct"], summary["reclassified_up_pct"])
 ```
 
-### 3. Verbatim Field Tables & OSHA Subpart M / R Helpers
+### 3. Verbatim Field Tables & OSHA Subpart L / M / R Helpers
 
 - `SURFACE_CONDITION_SCALE` and `describe_surface_condition(s)`: Verbatim Table 2 ordinal rubric (`0 = Optimal`, `1 = Fair`, `2 = Challenging`, `3 = Hazardous`).
-- `CONTROL_MAPPING_MATRIX` and `get_control_recommendation(band, dominant_factor)`: Verbatim Table 9 hierarchy-of-controls recommendations mapped to the dominant physical risk factor.
-- `classify_osha_trigger(...)` and `is_guardrail_compliant(top_rail_height_m)`: Standalone OSHA 29 CFR 1926 Subpart M (`1.8288 m` general fall, `1.0668 +/- 0.0762 m` guardrail compliance window, `18.4349 deg` 4:12 steep-roof threshold) and Subpart R (`4.5720 m` steel erection) lookup utilities.
+- `CONTROL_MAPPING_MATRIX` and `get_control_recommendation(band, dominant_factor)`: Verbatim Table 9 hierarchy-of-controls recommendations mapped to the dominant physical risk factor (with co-leader tie flagging when main contributors tie).
+- `classify_osha_trigger(...)` and `is_guardrail_compliant(top_rail_height_m)`: Standalone OSHA 29 CFR 1926 fall-hazard review utilities across Subpart M (`>= 6 ft` / `1.8288 m` general & roofing, `> 4:12` / `18.4349 deg` steep roof, `42 +/- 3 in` guardrail window), Subpart L (`> 10 ft` / `3.0480 m` scaffolds), and Subpart R (`> 15 ft` / `4.5720 m` steel erection).
 
 ---
 
 ## Companion Field Artifacts (`examples/`)
 
-- **`examples/ECERI_JHA_Calculator.xlsx`**: Macro-free 3-sheet Excel workbook containing live ECERI formulas (verified to `< 1e-12` parity against `pyeceri`), conditional action-band formatting, input dropdown validations, live `classify_on` and OSHA 6 ft height-gate toggles, a U.S. Imperial-to-Metric converter, a native decomposition bar chart, printable JHA sign-off block, and passwordless formula-cell protection (cream input cells unlocked).
-- **`examples/ECERI_Field_Pocket_Card.pdf`**: Printable 1-page laminated field reference card with mathematical typesetting, *JSR* 2026 validation metrics, Fig. 14 driver breakdown bar, dual-unit Metric/U.S. Imperial quick-lookup anchors, verbatim Tables 2 and 9, OSHA Subpart M/R triggers, and a scannable QR link to the published paper DOI.
+- **`examples/ECERI_JHA_Calculator.xlsx`**: Macro-free 3-sheet Excel workbook containing live ECERI formulas (verified to `< 1e-12` parity against `pyeceri`), strict incomplete-input blocking, conditional action-band formatting, active input dropdown validations, live `classify_on` and OSHA 6 ft height-gate toggles, a live Metric / U.S. Imperial unit selector, a 4-row modeled mitigation what-if table, a horizontal decomposition chart, printable JHA sign-off block, OSHA Subpart L/M/R review prompts, and passwordless formula-cell protection (cream input cells unlocked and selectable).
+- **`examples/ECERI_Field_Reference_Sheet.pdf`**: Printable 1-page US Letter (`8.5 x 11 in`) laminated field reference and control sheet featuring a field safety pre-check and recording block, mathematical typesetting, Fig. 14 driver breakdown bar, dual-unit Metric/U.S. Imperial quick-lookup anchors (main effects only), Table 2 surface scale, Table 9 control matrix, OSHA Subpart L/M/R review triggers, clickable links, and a scannable DOI QR code.
 
 ---
 

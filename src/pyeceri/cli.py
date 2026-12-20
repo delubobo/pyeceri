@@ -42,7 +42,7 @@ def _format_scalar_report(res: ECERIResult, title: str = "ECERI Task Evaluation"
         f"[HS={res.c_inter_hs * 100.0:.3f}%, HSlope={res.c_inter_hth * 100.0:.3f}%, SE={res.c_inter_sd * 100.0:.3f}%]",
         f"  Total Amplification : {res.phi_pct:6.4f}%  ({res.phi_pct:.1f}%)",
         "-" * 72,
-        f"Dominant Driver : {res.dominant_factor}",
+        f"Dominant Driver : {res.dominant_factor_display}",
         f"Action Priority : {res.control_priority} ({res.control_emphasis})",
         f"Table 9 Control : {res.recommended_control}",
         "=" * 72,
@@ -110,7 +110,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
 
     header = (
         f"{'Task':<28} {'R0':>4} {'h(m)':>5} {'s':>3} {'th':>5} {'d(m)':>5} "
-        f"{'Phi%':>6} {'ECERI':>6} {'Band':<10} {'Up':>3} {'Driver':<8} Control"
+        f"{'Phi%':>6} {'ECERI':>6} {'Band':<10} {'Up':>3} {'Driver':<20} Control"
     )
     print(header)
     print("-" * len(header) + "-" * 28)
@@ -133,7 +133,7 @@ def _cmd_score(args: argparse.Namespace) -> int:
             f"{float(row['r_eceri']):6.3f} "
             f"{str(row['eceri_band']):<10} "
             f"{up_flag:>3} "
-            f"{str(row['dominant_factor']):<8} "
+            f"{str(row['dominant_factor_display']):<20} "
             f"{row['recommended_control']}"
         )
     up_count = sum(1 for r in rows if r["reclassified_up"])

@@ -45,6 +45,7 @@ from pyeceri.osha import (
     OSHA_GUARDRAIL_MIN_M,
     OSHA_GUARDRAIL_NOMINAL_M,
     OSHA_GUARDRAIL_TOL_M,
+    OSHA_SCAFFOLD_FALL_M,
     OSHA_STEEL_FALL_M,
     OSHA_STEEP_SLOPE_DEG,
     classify_osha_trigger,
@@ -100,6 +101,7 @@ __all__ = [
     "score_csv",
     # OSHA helpers
     "OSHA_GENERAL_FALL_M",
+    "OSHA_SCAFFOLD_FALL_M",
     "OSHA_STEEL_FALL_M",
     "OSHA_GUARDRAIL_NOMINAL_M",
     "OSHA_GUARDRAIL_TOL_M",

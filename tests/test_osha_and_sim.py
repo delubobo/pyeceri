@@ -8,6 +8,7 @@ from pyeceri import (
     OSHA_GENERAL_FALL_M,
     OSHA_GUARDRAIL_MAX_M,
     OSHA_GUARDRAIL_MIN_M,
+    OSHA_SCAFFOLD_FALL_M,
     OSHA_STEEL_FALL_M,
     OSHA_STEEP_SLOPE_DEG,
     classify_osha_trigger,
@@ -20,6 +21,7 @@ from pyeceri import (
 def test_osha_constants_and_guardrail_window() -> None:
     """Verify exact OSHA metric constants and 42 in +/- 3 in compliance window."""
     assert OSHA_GENERAL_FALL_M == pytest.approx(1.8288, abs=1e-6)
+    assert OSHA_SCAFFOLD_FALL_M == pytest.approx(3.0480, abs=1e-6)
     assert OSHA_STEEL_FALL_M == pytest.approx(4.5720, abs=1e-6)
     assert OSHA_GUARDRAIL_MIN_M == pytest.approx(0.9906, abs=1e-6)
     assert OSHA_GUARDRAIL_MAX_M == pytest.approx(1.1430, abs=1e-6)
@@ -35,11 +37,15 @@ def test_osha_constants_and_guardrail_window() -> None:
         is_guardrail_compliant(float("nan"))
 
 
-def test_osha_subpart_m_and_r_classification() -> None:
-    """Verify OSHA Subpart M and R regulatory clauses across representative work zones."""
+def test_osha_subpart_l_m_and_r_classification() -> None:
+    """Verify OSHA Subpart L, M, and R review prompts across representative work zones."""
     gnd = classify_osha_trigger(1.2, 0.0, 0.2, "concrete_slab", False, False)
     assert gnd["osha_triggered"] is False
     assert gnd["clauses"] == []
+
+    # Hole cover applies even below 6 ft under 1926.501(b)(4)(ii)/(iii)
+    low_hole = classify_osha_trigger(1.2, 0.0, 0.5, "concrete_slab", True, False)
+    assert "29 CFR 1926.501(b)(4)" in low_hole["clauses"]
 
     steep = classify_osha_trigger(6.0, 26.57, 2.5, "pitched_roof", False, False)
     assert steep["osha_triggered"] is True
@@ -49,13 +55,29 @@ def test_osha_subpart_m_and_r_classification() -> None:
     assert "29 CFR 1926.501(b)(4)" in low_open["clauses"]
     assert "29 CFR 1926.501(b)(10)" in low_open["clauses"]
 
+    # Steel erection uses STRICT > 15 ft (4.5720 m) under 1926.760(a)(1)
+    steel_at_15ft = classify_osha_trigger(4.5720, 0.0, 0.4, "steel_erection", False, False)
+    assert "29 CFR 1926.760(a)(1)" not in steel_at_15ft["clauses"]
+    assert "Subpart R" in steel_at_15ft["primary_clause"]
+
     steel_high = classify_osha_trigger(10.0, 0.0, 0.4, "steel_erection", False, False)
     assert "29 CFR 1926.760(a)(1)" in steel_high["clauses"]
-    assert "29 CFR 1926.501(b)(1)" in steel_high["clauses"]
+    assert "29 CFR 1926.501(b)(1)" not in steel_high["clauses"]
+
+    # Scaffolds use Subpart L (> 10 ft = 3.0480 m) under 1926.451(g)
+    scaff_at_10ft = classify_osha_trigger(3.0480, 0.0, 0.4, "scaffold", False, False)
+    assert "29 CFR 1926.451(g)" not in scaff_at_10ft["clauses"]
+    scaff_high = classify_osha_trigger(5.0, 0.0, 0.4, "scaffold", False, False)
+    assert "29 CFR 1926.451(g)" in scaff_high["clauses"]
+
+    # Unprotected deck > 3 m from edge must NOT be labeled Protected
+    unprot_far = classify_osha_trigger(8.0, 0.0, 3.5, "concrete_slab", False, False)
+    assert unprot_far["osha_triggered"] is True
+    assert "Protected" not in unprot_far["primary_clause"]
 
     protected_int = classify_osha_trigger(8.0, 0.0, 0.5, "concrete_slab", False, True)
     assert protected_int["osha_triggered"] is False
-    assert "Protected" in protected_int["primary_clause"]
+    assert "Guarded" in protected_int["primary_clause"]
 
 
 def test_tier2_monte_carlo_reproducibility_and_published_moments() -> None:

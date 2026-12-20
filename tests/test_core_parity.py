@@ -94,6 +94,10 @@ def test_exact_corner_bounds_and_clipping() -> None:
     assert worst.phi == pytest.approx(0.40, abs=1e-15)
     assert worst.r_eceri == pytest.approx(14.0, abs=1e-15)
     assert worst.eceri_band == "Very High"
+    assert worst.dominant_factor == "Height"
+    assert worst.tied_dominant_factors == ("Height", "Slope")
+    assert worst.dominant_factor_display == "Height / Slope (Tie)"
+    assert "also review Slope controls" in worst.recommended_control
 
     # Clipped below lower bounds and above upper bounds
     clipped_low = compute_eceri(r0=5.0, h_m=-12.0, s=-2.0, theta_deg=-15.0, d_m=9.0)

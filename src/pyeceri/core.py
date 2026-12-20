@@ -236,6 +236,8 @@ class ECERIResult:
     eceri_band: str
     reclassified_up: bool
     dominant_factor: str
+    tied_dominant_factors: tuple[str, ...]
+    dominant_factor_display: str
     control_priority: str
     control_emphasis: str
     recommended_control: str
@@ -337,6 +339,8 @@ def compute_eceri(
     # the largest additive driver is guaranteed to be a primary physical factor.
     if phi <= 1e-12:
         dom = "None"
+        tied_factors: tuple[str, ...] = ()
+        dom_display = "None"
     else:
         driver_pairs = (
             ("Height", c_h),
@@ -344,9 +348,16 @@ def compute_eceri(
             ("Edge", c_d),
             ("Surface", c_s),
         )
-        dom = max(driver_pairs, key=lambda pair: pair[1])[0]
+        max_contrib = max(val for _, val in driver_pairs)
+        tied_factors = tuple(name for name, val in driver_pairs if abs(val - max_contrib) <= 1e-12)
+        dom = tied_factors[0]
+        dom_display = f"{' / '.join(tied_factors)} (Tie)" if len(tied_factors) > 1 else dom
 
     rec = get_control_recommendation(eceri_band, dom)
+    control_text = rec["recommended_control"]
+    if len(tied_factors) > 1:
+        others = ", ".join(tied_factors[1:])
+        control_text = f"{control_text} [Tied driver: also review {others} controls]"
 
     return ECERIResult(
         r0=r0_v,
@@ -379,9 +390,11 @@ def compute_eceri(
         eceri_band=eceri_band,
         reclassified_up=(eceri_lvl > reba_lvl),
         dominant_factor=dom,
+        tied_dominant_factors=tied_factors,
+        dominant_factor_display=dom_display,
         control_priority=rec["priority"],
         control_emphasis=rec["emphasis"],
-        recommended_control=rec["recommended_control"],
+        recommended_control=control_text,
     )
 
 
@@ -444,9 +457,24 @@ def compute_eceri_batch(
     eceri_band = band_lut[eceri_lvl]
 
     stacked = np.stack([c_h, c_th, c_d, c_s], axis=0)
+    max_vals = np.max(stacked, axis=0)
     dom_idx = np.argmax(stacked, axis=0)
     factor_lut = np.array(FACTOR_LABELS, dtype=object)
     dom_factor = np.where(phi <= 1e-12, "None", factor_lut[dom_idx])
+
+    # Build tie-aware display labels matching scalar compute_eceri()
+    dom_display = np.empty(phi.shape, dtype=object)
+    for idx in np.ndindex(phi.shape):
+        if float(phi[idx]) <= 1e-12:
+            dom_display[idx] = "None"
+        else:
+            mval = float(max_vals[idx])
+            leaders = [
+                FACTOR_LABELS[k]
+                for k in range(4)
+                if abs(float(stacked[(k,) + idx]) - mval) <= 1e-12
+            ]
+            dom_display[idx] = f"{' / '.join(leaders)} (Tie)" if len(leaders) > 1 else leaders[0]
 
     return {
         "f1": f1,
@@ -471,4 +499,5 @@ def compute_eceri_batch(
         "eceri_band": eceri_band,
         "reclassified_up": eceri_lvl > reba_lvl,
         "dominant_factor": dom_factor,
+        "dominant_factor_display": dom_display,
     }

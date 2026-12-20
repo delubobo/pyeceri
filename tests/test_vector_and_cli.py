@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ from pyeceri.cli import main as cli_main
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_CSV = REPO_ROOT / "examples" / "sample_tasks.csv"
 EXCEL_WORKBOOK = REPO_ROOT / "examples" / "ECERI_JHA_Calculator.xlsx"
+FIELD_SHEET_PDF = REPO_ROOT / "examples" / "ECERI_Field_Reference_Sheet.pdf"
 EXCEL_ERROR_TOKENS = ("#REF!", "#NAME?", "#VALUE!", "#N/A", "#DIV/0!", "#NUM!")
 
 
@@ -52,6 +54,7 @@ def test_scalar_vs_vectorized_random_parity() -> None:
             assert str(vec["eceri_band"][i]) == sc.eceri_band
             assert bool(vec["reclassified_up"][i]) == sc.reclassified_up
             assert str(vec["dominant_factor"][i]) == sc.dominant_factor
+            assert str(vec["dominant_factor_display"][i]) == sc.dominant_factor_display
 
 
 def test_cross_interface_parity_on_12_sample_tasks(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
@@ -119,12 +122,12 @@ def test_cross_interface_parity_on_12_sample_tasks(tmp_path: Path, capsys: pytes
         assert csv_rows[i]["eceri_band"] == sc.eceri_band
         assert cli_rows[i]["eceri_band"] == sc.eceri_band
         assert str(df_scored.loc[i, "eceri_band"]) == sc.eceri_band
-        assert csv_rows[i]["dominant_factor"] == sc.dominant_factor
+        assert csv_rows[i]["dominant_factor_display"] == sc.dominant_factor_display
         assert csv_rows[i]["recommended_control"] == sc.recommended_control
 
     assert max_abs_diff < 1e-12
 
-    # 6. Excel live-formula cached-value parity (< 1e-12)
+    # 6. Excel live-formula cached-value parity (< 1e-12) and structural hardening
     openpyxl = pytest.importorskip("openpyxl")
     assert EXCEL_WORKBOOK.exists(), "Expected examples/ECERI_JHA_Calculator.xlsx to exist."
     wb_val = openpyxl.load_workbook(EXCEL_WORKBOOK, data_only=True)
@@ -142,19 +145,19 @@ def test_cross_interface_parity_on_12_sample_tasks(tmp_path: Path, capsys: pytes
     excel_max_diff = 0.0
     for idx, sc in enumerate(scalar_refs):
         r = 6 + idx
-        xl_f1 = float(ws.cell(r, 10).value)
-        xl_f2 = float(ws.cell(r, 11).value)
-        xl_f3 = float(ws.cell(r, 12).value)
-        xl_f4 = float(ws.cell(r, 13).value)
-        xl_phi = float(ws.cell(r, 19).value)
-        xl_eceri = float(ws.cell(r, 20).value)
-        xl_round = float(ws.cell(r, 21).value)
-        xl_reba_band = str(ws.cell(r, 22).value)
-        xl_eceri_band = str(ws.cell(r, 23).value)
-        xl_up = str(ws.cell(r, 24).value) == "YES"
-        xl_dom = str(ws.cell(r, 25).value)
-        xl_prio = str(ws.cell(r, 26).value)
-        xl_ctrl = str(ws.cell(r, 27).value)
+        xl_f1 = float(ws.cell(r, 11).value)
+        xl_f2 = float(ws.cell(r, 12).value)
+        xl_f3 = float(ws.cell(r, 13).value)
+        xl_f4 = float(ws.cell(r, 14).value)
+        xl_phi = float(ws.cell(r, 20).value)
+        xl_eceri = float(ws.cell(r, 21).value)
+        xl_round = float(ws.cell(r, 22).value)
+        xl_reba_band = str(ws.cell(r, 23).value)
+        xl_eceri_band = str(ws.cell(r, 24).value)
+        xl_up = str(ws.cell(r, 25).value) == "YES"
+        xl_dom_disp = str(ws.cell(r, 26).value)
+        xl_prio = str(ws.cell(r, 27).value)
+        xl_ctrl = str(ws.cell(r, 28).value)
 
         excel_max_diff = max(
             excel_max_diff,
@@ -169,57 +172,78 @@ def test_cross_interface_parity_on_12_sample_tasks(tmp_path: Path, capsys: pytes
         assert xl_reba_band == sc.reba_band
         assert xl_eceri_band == sc.eceri_band
         assert xl_up == sc.reclassified_up
-        assert xl_dom == sc.dominant_factor
+        assert xl_dom_disp == sc.dominant_factor_display
         assert xl_prio == sc.control_priority
         assert xl_ctrl == sc.recommended_control
 
     assert excel_max_diff < 1e-12
+    # Confirm T11 co-leader tie detection in Excel matches pyeceri
+    assert str(ws.cell(16, 26).value) == "Height / Slope (Tie)"
+    assert "also review Slope controls" in str(ws.cell(16, 28).value)
+    # Confirm OSHA Subpart L / M / R prompts on batch sheet
+    assert "1926.501(b)(11)" in str(ws.cell(6, 29).value)
+    assert "1926.760(a)(1)" in str(ws.cell(9, 29).value)
+    assert "1926.451(g)" in str(ws.cell(15, 29).value)
+    assert "Below 6 ft" in str(ws.cell(17, 29).value)
+    # Confirm LIVE SUMMARY handles 0 live tasks cleanly without #DIV/0!
+    assert ws["E34"].value == 0
+    assert str(ws["T34"].value) == "No live tasks"
 
-    # Check Single_Task_Card Fig. 14 anchor matches scalar_refs[0]
+    # Check Single_Task_Card Fig. 14 anchor & Modeled Mitigation What-If
     ws_single = wb_val["Single_Task_Card"]
     assert abs(float(ws_single["E5"].value) - scalar_refs[0].phi) < 1e-12
     assert abs(float(ws_single["E6"].value) - scalar_refs[0].r_eceri) < 1e-12
     assert float(ws_single["E7"].value) == 8.0
     assert str(ws_single["E9"].value) == "High"
     assert "Fig. 14" in str(ws_single["F7"].value)
-    # Check U.S. Imperial-to-Metric converter live outputs (32.81 ft -> 10.00 m, 4.37:12 -> 20.01 deg)
-    assert abs(float(ws_single["H6"].value) - 32.81 * 0.3048) < 1e-12
-    assert abs(float(ws_single["H8"].value) - np.degrees(np.arctan(4.37 / 12.0))) < 1e-9
-    assert abs(float(ws_single["H10"].value) - 4.59 * 0.3048) < 1e-12
-    # Check Batch OSHA trigger column evaluates cleanly across all 12 rows
-    assert "1926.501(b)(11)" in str(ws.cell(6, 28).value)
-    assert "1926.760(a)(1)" in str(ws.cell(9, 28).value)
-    assert "None (<1.83 m)" == str(ws.cell(17, 28).value)
+    assert "7.8 (Medium)" in str(ws_single["H7"].value)  # Guardrail installed drops Fig. 14 to 7.8 Medium
 
-    # Check passwordless formula protection, conditional formatting, validations, and native chart
+    # Check OOXML passwordless protection allows selecting cells (selectLockedCells=False, selectUnlockedCells=False!)
     wb_f = openpyxl.load_workbook(EXCEL_WORKBOOK, data_only=False)
     for sheet_name in wb_f.sheetnames:
         ws_f = wb_f[sheet_name]
         assert ws_f.protection.sheet is True, f"{sheet_name} must enable passwordless sheet protection"
         assert ws_f.protection.password is None, f"{sheet_name} sheet protection must be passwordless"
+        assert ws_f.protection.selectLockedCells is False, f"{sheet_name} must allow selecting locked cells"
+        assert ws_f.protection.selectUnlockedCells is False, f"{sheet_name} must allow selecting unlocked cells"
+        assert ws_f.protection.formatRows is False, f"{sheet_name} must allow row resizing"
+        # Every data validation must have active input prompt AND error dialog
+        for dv in ws_f.data_validations.dataValidation:
+            assert dv.showInputMessage is True, f"Inactive input prompt on {sheet_name}!{dv.sqref}"
+            assert dv.showErrorMessage is True, f"Inactive error alert on {sheet_name}!{dv.sqref}"
 
-    # Cream input cells unlocked; formula cells locked
-    assert wb_f["JHA_Batch_Calculator"]["D6"].protection.locked is False
-    assert wb_f["JHA_Batch_Calculator"]["I32"].protection.locked is False
-    assert wb_f["JHA_Batch_Calculator"]["S6"].protection.locked is True
-    assert wb_f["JHA_Batch_Calculator"]["AB6"].protection.locked is True
+    # Editable cream cells unlocked; formula cells locked
+    assert wb_f["JHA_Batch_Calculator"]["E6"].protection.locked is False
+    assert wb_f["JHA_Batch_Calculator"]["J32"].protection.locked is False
+    assert wb_f["JHA_Batch_Calculator"]["T6"].protection.locked is True
+    assert wb_f["JHA_Batch_Calculator"]["AC6"].protection.locked is True
     assert wb_f["Single_Task_Card"]["B6"].protection.locked is False
-    assert wb_f["Single_Task_Card"]["H5"].protection.locked is False
-    assert wb_f["Single_Task_Card"]["A32"].protection.locked is False
+    assert wb_f["Single_Task_Card"]["B7"].protection.locked is False
+    assert wb_f["Single_Task_Card"]["A34"].protection.locked is False
     assert wb_f["Single_Task_Card"]["E5"].protection.locked is True
-    assert wb_f["Parameters_and_Tables"]["G18"].protection.locked is False
     assert wb_f["Parameters_and_Tables"]["G19"].protection.locked is False
+    assert wb_f["Parameters_and_Tables"]["G20"].protection.locked is False
     assert wb_f["Parameters_and_Tables"]["B5"].protection.locked is True
 
-    # Conditional formatting (count total rules across containers), validations, and embedded chart present
+    # Conditional formatting, validations, and embedded chart present
     batch_cf_rules = sum(len(cf.rules) for cf in wb_f["JHA_Batch_Calculator"].conditional_formatting)
     single_cf_rules = sum(len(cf.rules) for cf in wb_f["Single_Task_Card"].conditional_formatting)
-    assert batch_cf_rules >= 4
-    assert single_cf_rules >= 4
-    assert len(wb_f["JHA_Batch_Calculator"].data_validations.dataValidation) >= 7
-    assert len(wb_f["Single_Task_Card"].data_validations.dataValidation) >= 6
+    assert batch_cf_rules >= 5
+    assert single_cf_rules >= 5
+    assert len(wb_f["JHA_Batch_Calculator"].data_validations.dataValidation) >= 8
+    assert len(wb_f["Single_Task_Card"].data_validations.dataValidation) >= 8
     assert len(wb_f["Parameters_and_Tables"].data_validations.dataValidation) >= 2
     assert len(wb_f["Single_Task_Card"]._charts) == 1
+
+    # Deep binary hygiene guard: no absPath / username in XLSX zip, no MuPDF header in PDF
+    with zipfile.ZipFile(EXCEL_WORKBOOK, "r") as zf:
+        wb_xml = zf.read("xl/workbook.xml").lower()
+        assert b"abspath" not in wb_xml
+        assert b"c:\\users" not in wb_xml
+    if FIELD_SHEET_PDF.exists():
+        raw_pdf = FIELD_SHEET_PDF.read_bytes().lower()
+        assert b"mupdf" not in raw_pdf
+        assert b"reportlab" not in raw_pdf
 
 
 def test_cli_demo_calc_and_error_handling(capsys: pytest.CaptureFixture) -> None:
