@@ -10,8 +10,8 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [
-  { name = "Roy U. Lan", affiliation = "Western Kentucky University" },
-  { name = "Ibukun G. Awolusi", affiliation = "The University of Texas at San Antonio" },
+  { name = "Roy U. Lan" },
+  { name = "Ibukun G. Awolusi" },
 ]
 keywords = [
   "ergonomics",
@@ -57,7 +57,7 @@ dev = [
 pyeceri = "pyeceri.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/delubobo/pyeceri"
+Homepage = "https://roylanuzoma.com/eceri/"
 Repository = "https://github.com/delubobo/pyeceri"
 Issues = "https://github.com/delubobo/pyeceri/issues"
 Paper = "https://doi.org/10.1016/j.jsr.2026.04.014"

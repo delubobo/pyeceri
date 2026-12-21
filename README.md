@@ -6,18 +6,21 @@
 
 **Open-source Python reference implementation of the Elevated Construction Ergonomic Risk Index (ECERI).**
 
-Standard postural screening tools like REBA evaluate joint angles on flat, stable floors. On a pitched roof, narrow steel flange, or unprotected slab perimeter, workers stiffen trunk posture, shift balance away from fall edges, and fight unstable footing. **ECERI** extends baseline REBA with a bounded, field-measurable contextual risk amplification factor validated in:
+- **Accepted Manuscript, Field Toolkit & Web Calculator:** [https://roylanuzoma.com/eceri/](https://roylanuzoma.com/eceri/)
+- **Published Journal Article:** Lan, R., & Awolusi, I. (2026). *ECERI: A context-aware extension of REBA for elevated construction ergonomic risk*. *Journal of Safety Research*, 97, 509-532. https://doi.org/10.1016/j.jsr.2026.04.014
 
-> Lan, R., & Awolusi, I. (2026). *ECERI: A context-aware extension of REBA for elevated construction ergonomic risk*. *Journal of Safety Research*, 97, 509-532. https://doi.org/10.1016/j.jsr.2026.04.014
+Standard postural screening tools like REBA evaluate joint angles on flat, stable floors. On a pitched roof, narrow steel flange, or unprotected slab perimeter, workers stiffen trunk posture, shift balance away from fall edges, and fight unstable footing. **ECERI** extends baseline REBA with a bounded, field-measurable contextual risk amplification factor validated across theoretical analysis, Monte Carlo simulation ($n = 5{,}000$), and an expert pilot panel ($n = 7$ experts, $25$ scenarios).
 
 ---
 
 ## 30-Second Quickstart
 
-Install from PyPI (once published) or locally from source:
+Install from PyPI (once v1.0.0 is published) or directly from GitHub:
 
 ```bash
 pip install pyeceri
+# or install directly from GitHub:
+pip install git+https://github.com/delubobo/pyeceri.git
 ```
 
 Evaluate a task in three lines of Python (reproducing the published *JSR* 2026 Fig. 14 worked example):
@@ -128,6 +131,10 @@ print(summary["phi_mean_pct"], summary["phi_sd_pct"], summary["reclassified_up_p
 
 - **`examples/ECERI_JHA_Calculator.xlsx`**: Macro-free 3-sheet Excel workbook containing live ECERI formulas (verified to `< 1e-12` parity against `pyeceri`), strict incomplete-input blocking, conditional action-band formatting, active input dropdown validations, live `classify_on` and OSHA 6 ft height-gate toggles, a live Metric / U.S. Imperial unit selector, a 4-row modeled mitigation what-if table, a horizontal decomposition chart, printable JHA sign-off block, OSHA Subpart L/M/R review prompts, and passwordless formula-cell protection (cream input cells unlocked and selectable).
 - **`examples/ECERI_Field_Reference_Sheet.pdf`**: Printable 1-page US Letter (`8.5 x 11 in`) laminated field reference and control sheet featuring a field safety pre-check and recording block, mathematical typesetting, Fig. 14 driver breakdown bar, dual-unit Metric/U.S. Imperial quick-lookup anchors (main effects only), Table 2 surface scale, Table 9 control matrix, OSHA Subpart L/M/R review triggers, clickable links, and a scannable DOI QR code.
+
+### Scope and Safety Notice
+
+`pyeceri` and its companion field sheets and workbooks are author-built research instruments implementing the published ECERI equations (Lan & Awolusi, 2026). They are open for research replication, classroom instruction, and pilot evaluation by safety managers; they support supplemental ergonomic risk screening and do not replace site-specific Job Hazard Analysis (JHA) procedures, existing safety management tools, or competent-person fall-protection inspections. A low ECERI score never clears an unprotected fall hazard; fall protection compliance must always be verified independently under OSHA 29 CFR 1926 Subparts L (scaffolds), M (general fall protection and roofing), and R (steel erection).
 
 ---
 
