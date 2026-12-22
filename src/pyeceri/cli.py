@@ -57,6 +57,14 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         s=1.0,
         theta_deg=20.0,
         d_m=1.4,
+        classify_on="rounded_int",
+    )
+    res_1dp = compute_eceri(
+        r0=7.0,
+        h_m=10.0,
+        s=1.0,
+        theta_deg=20.0,
+        d_m=1.4,
         classify_on="rounded_1dp",
     )
     res_raw = compute_eceri(
@@ -73,8 +81,9 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
     print(_format_scalar_report(res, title="JSR 2026 Fig. 14 Worked Example Benchmark"))
     print(
-        f"Note on classify_on: rounded_1dp -> {res.r_eceri_rounded_1dp:.1f} ({res.eceri_band}, "
-        f"matches JSR 2026 Fig. 14) | raw -> {res_raw.r_eceri:.4f} ({res_raw.eceri_band})."
+        f"Note on classify_on: rounded_int -> 8 ({res.eceri_band}, default matching Table 5 & Fig. 14) | "
+        f"rounded_1dp -> {res_1dp.r_eceri_rounded_1dp:.1f} ({res_1dp.eceri_band}) | "
+        f"raw -> {res_raw.r_eceri:.4f} ({res_raw.eceri_band})."
     )
     return 0
 
@@ -174,9 +183,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_calc.add_argument(
         "--classify-on",
-        choices=("rounded_1dp", "raw"),
-        default="rounded_1dp",
-        help="Action-band classification rule (default: rounded_1dp).",
+        choices=("rounded_int", "rounded_1dp", "raw"),
+        default="rounded_int",
+        help="Action-band classification rule (default: rounded_int).",
     )
     p_calc.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_calc.set_defaults(func=_cmd_calc)
@@ -192,9 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_score.add_argument(
         "--classify-on",
-        choices=("rounded_1dp", "raw"),
-        default="rounded_1dp",
-        help="Action-band classification rule (default: rounded_1dp).",
+        choices=("rounded_int", "rounded_1dp", "raw"),
+        default="rounded_int",
+        help="Action-band classification rule (default: rounded_int).",
     )
     p_score.add_argument("--json", action="store_true", help="Emit JSON output.")
     p_score.set_defaults(func=_cmd_score)

@@ -149,7 +149,7 @@ def classify_osha_trigger(
                 if not has_compliant_guardrail:
                     triggers.append("29 CFR 1926.501(b)(10)")
                     controls.append(
-                        "Review Low-Slope Roof 1926.501(b)(10) (<= 4:12): guardrails, safety net, PFAS, or warning-line system"
+                        "Review Low-Slope Roof 1926.501(b)(10) (<= 4:12): guardrails, safety net, PFAS, or warning-line + guardrail/net/PFAS/safety-monitoring system"
                     )
         else:
             if not has_compliant_guardrail:

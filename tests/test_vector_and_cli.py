@@ -35,7 +35,7 @@ def test_scalar_vs_vectorized_random_parity() -> None:
     d = rng.uniform(-1.0, 5.0, size=n)
     unprot = rng.choice([True, False], size=n)
 
-    for mode in ("rounded_1dp", "raw"):
+    for mode in ("rounded_int", "rounded_1dp", "raw"):
         vec = compute_eceri_batch(r0, h, s, th, d, unprotected_mask=unprot, classify_on=mode)
         for i in range(n):
             sc = compute_eceri(
@@ -196,7 +196,8 @@ def test_cross_interface_parity_on_12_sample_tasks(tmp_path: Path, capsys: pytes
     assert float(ws_single["E7"].value) == 8.0
     assert str(ws_single["E9"].value) == "High"
     assert "Fig. 14" in str(ws_single["F7"].value)
-    assert "7.8 (Medium)" in str(ws_single["H7"].value)  # Guardrail installed drops Fig. 14 to 7.8 Medium
+    assert "7.8 (High)" in str(ws_single["H7"].value)    # Single control still rounds to 8 (High) under rounded_int
+    assert "7.0 (Medium)" in str(ws_single["H10"].value)  # Ground-level prefab drops cleanly to 7 (Medium)
 
     # Check OOXML passwordless protection allows selecting cells (selectLockedCells=False, selectUnlockedCells=False!)
     wb_f = openpyxl.load_workbook(EXCEL_WORKBOOK, data_only=False)

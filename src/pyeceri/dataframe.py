@@ -41,7 +41,7 @@ def score_dataframe(
     d_col: str = "d_m",
     unprotected_col: str | None = "unprotected_edge",
     height_gate_m: float = 0.0,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> Any:
     """Append exact ECERI scores, factor attribution, and Table 9 controls to a DataFrame.
 
@@ -59,7 +59,7 @@ def score_dataframe(
     height_gate_m:
         Optional height activation gate in meters (default ``0.0``).
     classify_on:
-        ``"rounded_1dp"`` (default) or ``"raw"``.
+        ``"rounded_int"`` (default), ``"rounded_1dp"``, or ``"raw"``.
     """
     try:
         import pandas as pd
@@ -166,7 +166,7 @@ def score_csv(
     d_col: str = "d_m",
     unprotected_col: str | None = "unprotected_edge",
     height_gate_m: float = 0.0,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> list[dict[str, Any]]:
     """Score a CSV file using pure stdlib CSV + NumPy without requiring pandas."""
     in_path = Path(input_path)

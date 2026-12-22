@@ -32,7 +32,7 @@ def simulate_tier2_scenarios(
     r0_low: int = 2,
     r0_high: int = 11,
     height_gate_m: float = 0.0,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> dict[str, np.ndarray]:
     """Generate and evaluate ``n`` Monte Carlo elevated work scenarios.
 
@@ -51,7 +51,7 @@ def simulate_tier2_scenarios(
     height_gate_m:
         Optional height activation threshold in meters (default ``0.0``).
     classify_on:
-        ``"rounded_1dp"`` (default) or ``"raw"``.
+        ``"rounded_int"`` (default), ``"rounded_1dp"``, or ``"raw"``.
     """
     if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
         raise ValueError(f"n must be a positive integer, got {n!r}.")

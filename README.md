@@ -9,7 +9,7 @@
 - **Accepted Manuscript, Field Toolkit & Web Calculator:** [https://roylanuzoma.com/eceri/](https://roylanuzoma.com/eceri/)
 - **Published Journal Article:** Lan, R., & Awolusi, I. (2026). *ECERI: A context-aware extension of REBA for elevated construction ergonomic risk*. *Journal of Safety Research*, 97, 509-532. https://doi.org/10.1016/j.jsr.2026.04.014
 
-Standard postural screening tools like REBA evaluate joint angles on flat, stable floors. On a pitched roof, narrow steel flange, or unprotected slab perimeter, workers stiffen trunk posture, shift balance away from fall edges, and fight unstable footing. **ECERI** extends baseline REBA with a bounded, field-measurable contextual risk amplification factor validated across theoretical analysis, Monte Carlo simulation ($n = 5{,}000$), and an expert pilot panel ($n = 7$ experts, $25$ scenarios).
+Standard postural screening tools like REBA evaluate joint angles on flat, stable floors. On a pitched roof, narrow steel flange, or unprotected slab perimeter, workers stiffen trunk posture, shift balance away from fall edges, and fight unstable footing. **ECERI** extends baseline REBA with a bounded, field-measurable contextual risk amplification factor validated across theoretical analysis, Monte Carlo simulation ($n = 5{,}000$), and an expert pilot panel.
 
 ---
 
@@ -38,8 +38,10 @@ Run the built-in CLI directly from your terminal:
 ```bash
 pyeceri demo
 pyeceri calc --r0 7 --h 10 --s 1 --theta 20 --d 1.4
-pyeceri score examples/sample_tasks.csv --out scored_tasks.csv
+pyeceri score tasks.csv --out scored_tasks.csv
 ```
+
+*(In a source checkout of this repository, you can test batch scoring directly on `examples/sample_tasks.csv`.)*
 
 ---
 
@@ -77,7 +79,7 @@ For a roofing task with baseline REBA $R_0 = 7$, working height $h = 10\text{ m}
 
 ### Action-Band Classification & Rounding Option
 
-ECERI retains the five standard REBA action bands: Negligible (`< 2.0`), Low (`[2.0, 4.0)`), Medium (`[4.0, 8.0)`), High (`[8.0, 11.0)`), and Very High (`>= 11.0`). Because *JSR* Fig. 14 rounds `7.9725` to `8.0` and classifies the task as **High** risk, `pyeceri` sets `classify_on="rounded_1dp"` by default. Researchers who prefer strict unrounded floating-point thresholds for continuous sensitivity runs can pass `classify_on="raw"`.
+ECERI retains the five standard integer REBA action bands: Negligible (`1`), Low (`2 to 3`), Medium (`4 to 7`), High (`8 to 10`), and Very High (`11+`). Because whole-number rounding (half-away-from-zero) reproduces all four *JSR* 2026 Table 5 domain transition rates (`26.7%` roofing, `13.3%` steel, scaffolding, and aerial lift), aligns with the `n = 5,000` Tier 2 reclassification rate (`25.3%` vs. `25.1%`), matches Fig. 14 (`7.9725 -> 8 High`), and matches both the companion Excel workbook and interactive web calculator, `pyeceri` sets `classify_on="rounded_int"` by default. Researchers who prefer 1-decimal or strict unrounded floating-point thresholds can pass `classify_on="rounded_1dp"` or `classify_on="raw"`.
 
 Similarly, `height_gate_m` defaults to `0.0` for standalone formula parity with Equations (1) through (6). Pass `height_gate_m=1.8288` to zero out `f1(h)` below the OSHA 6 ft fall-protection threshold, and pass `unprotected_edge=False` whenever compliant guardrails or rated covers remove fall-edge exposure (`f4 = 0`).
 

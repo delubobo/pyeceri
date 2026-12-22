@@ -56,8 +56,8 @@ PHI_MAX: float = (W_H + W_S + W_THETA + W_D + W_HS + W_HTH + W_SD) / NORM_DIVISO
 R0_MIN: float = 1.0
 R0_MAX: float = 15.0
 
-ClassifyMode = Literal["rounded_1dp", "raw"]
-VALID_CLASSIFY_MODES: tuple[str, str] = ("rounded_1dp", "raw")
+ClassifyMode = Literal["rounded_int", "rounded_1dp", "raw"]
+VALID_CLASSIFY_MODES: tuple[str, str, str] = ("rounded_int", "rounded_1dp", "raw")
 
 # Standard five-band REBA / ECERI action levels
 # 0 (Negligible): < 2.0        (REBA 1)
@@ -79,9 +79,17 @@ FACTOR_LABELS: tuple[str, ...] = ("Height", "Slope", "Edge", "Surface")
 def _validate_classify_mode(classify_on: str) -> str:
     if classify_on not in VALID_CLASSIFY_MODES:
         raise ValueError(
-            f"classify_on must be 'rounded_1dp' or 'raw', got {classify_on!r}."
+            f"classify_on must be 'rounded_int', 'rounded_1dp', or 'raw', got {classify_on!r}."
         )
     return classify_on
+
+
+def _round_half_away_scalar(val: float) -> float:
+    return math.copysign(math.floor(abs(val) + 0.5), val)
+
+
+def _round_half_away_vec(arr: np.ndarray) -> np.ndarray:
+    return np.copysign(np.floor(np.abs(arr) + 0.5), arr)
 
 
 def _validate_scalar_finite(name: str, value: float) -> float:
@@ -110,7 +118,7 @@ def _validate_height_gate(height_gate_m: float) -> float:
     return gate
 
 
-def action_level_index(score: float, *, classify_on: ClassifyMode = "rounded_1dp") -> int:
+def action_level_index(score: float, *, classify_on: ClassifyMode = "rounded_int") -> int:
     """Return integer action level 0..4 aligned to REBA / ECERI thresholds.
 
     Parameters
@@ -118,13 +126,16 @@ def action_level_index(score: float, *, classify_on: ClassifyMode = "rounded_1dp
     score:
         Ergonomic risk score (REBA or ECERI).
     classify_on:
-        ``"rounded_1dp"`` (default, matching Lan & Awolusi 2026 Fig. 14 where
-        ``7.9725 -> 8.0`` classifies as High) or ``"raw"`` (unrounded float
-        threshold comparison).
+        ``"rounded_int"`` (default, nearest-integer half-away-from-zero matching
+        Lan & Awolusi 2026 Table 5, Tier 2 Monte Carlo, Fig. 14, Excel, and the
+        web calculator), ``"rounded_1dp"`` (1-decimal rounding), or ``"raw"``
+        (unrounded float threshold comparison).
     """
     _validate_classify_mode(classify_on)
     val = _validate_scalar_finite("score", score)
-    if classify_on == "rounded_1dp":
+    if classify_on == "rounded_int":
+        val = _round_half_away_scalar(val)
+    elif classify_on == "rounded_1dp":
         val = round(val, 1)
     if val < 2.0:
         return 0
@@ -137,7 +148,7 @@ def action_level_index(score: float, *, classify_on: ClassifyMode = "rounded_1dp
     return 4
 
 
-def action_level_name(score: float, *, classify_on: ClassifyMode = "rounded_1dp") -> str:
+def action_level_name(score: float, *, classify_on: ClassifyMode = "rounded_int") -> str:
     """Return canonical action-level band name for an ergonomic risk score."""
     return ACTION_LEVEL_NAMES[action_level_index(score, classify_on=classify_on)]
 
@@ -145,12 +156,14 @@ def action_level_name(score: float, *, classify_on: ClassifyMode = "rounded_1dp"
 def action_level_index_vec(
     scores: Any,
     *,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> np.ndarray:
     """Vectorized action-level index (0..4) for NumPy score arrays."""
     _validate_classify_mode(classify_on)
     s = _validate_array_finite("scores", scores)
-    if classify_on == "rounded_1dp":
+    if classify_on == "rounded_int":
+        s = _round_half_away_vec(s)
+    elif classify_on == "rounded_1dp":
         s = np.round(s, 1)
     out = np.zeros(s.shape, dtype=np.int32)
     out = np.where(s >= 2.0, 1, out)
@@ -271,7 +284,7 @@ def compute_eceri(
     *,
     unprotected_edge: bool = True,
     height_gate_m: float = 0.0,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> ECERIResult:
     """Compute exact ECERI risk score, factor decomposition, and control mapping.
 
@@ -296,9 +309,10 @@ def compute_eceri(
         direct parity with Lan & Awolusi (2026) Eqs. (1)-(6); pass ``1.8288``
         to enforce the OSHA 6 ft elevated-work threshold on ``f1(h)``.
     classify_on:
-        ``"rounded_1dp"`` (default, matching Lan & Awolusi 2026 Fig. 14 where
-        ``7.9725 -> 8.0`` classifies as High) or ``"raw"`` (unrounded float
-        threshold comparison).
+        ``"rounded_int"`` (default, nearest-integer half-away-from-zero matching
+        Lan & Awolusi 2026 Table 5, Tier 2 Monte Carlo, Fig. 14, Excel, and the
+        web calculator), ``"rounded_1dp"`` (1-decimal rounding), or ``"raw"``
+        (unrounded float threshold comparison).
     """
     _validate_classify_mode(classify_on)
     r0_v = _validate_scalar_finite("r0", r0)
@@ -407,7 +421,7 @@ def compute_eceri_batch(
     *,
     unprotected_mask: bool | np.ndarray | None = None,
     height_gate_m: float = 0.0,
-    classify_on: ClassifyMode = "rounded_1dp",
+    classify_on: ClassifyMode = "rounded_int",
 ) -> dict[str, np.ndarray]:
     """Vectorized exact ECERI evaluation across arbitrary broadcastable NumPy arrays."""
     _validate_classify_mode(classify_on)

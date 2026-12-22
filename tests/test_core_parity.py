@@ -50,14 +50,32 @@ def test_jsr2026_fig14_worked_example_exact_parity() -> None:
         ]
     ) == pytest.approx(res.phi, abs=1e-15)
 
-    # Default classify_on="rounded_1dp" matches Fig. 14 verbatim (7.9725 -> 8.0 High)
-    assert res.classify_on == "rounded_1dp"
+    # Default classify_on="rounded_int" matches Table 5 and Fig. 14 (7.9725 -> 8 High)
+    assert res.classify_on == "rounded_int"
     assert res.reba_band == "Medium"
     assert res.eceri_band == "High"
     assert res.reclassified_up is True
     assert res.dominant_factor == "Height"
     assert res.control_priority == "Immediate Intervention Required"
     assert res.recommended_control == "Install temporary work platforms or scissor lifts"
+
+
+def test_jsr2026_table5_domain_transition_rates() -> None:
+    """Verify default rounded_int reproduces all four JSR 2026 Table 5 transition rates."""
+    domains = [
+        ("Roofing", 8.0, 2.0, 30.0, 1.0, 4 / 15),       # 26.7% (REBA 3, 7, 9, 10)
+        ("Steel", 25.0, 1.0, 5.0, 1.5, 2 / 15),         # 13.3% (REBA 7, 10)
+        ("Scaffolding", 12.0, 2.0, 0.0, 0.8, 2 / 15),   # 13.3% (REBA 7, 10)
+        ("Aerial Lift", 15.0, 0.0, 0.0, 0.5, 2 / 15),   # 13.3% (REBA 7, 10)
+    ]
+    for _, h, s, th, d, expected_rate in domains:
+        up = sum(1 for r0 in range(1, 16) if compute_eceri(float(r0), h, s, th, d).reclassified_up)
+        assert up / 15.0 == pytest.approx(expected_rate, abs=1e-12)
+
+    # Half-away-from-zero boundary check without double-rounding (7.45 -> 7, 7.5 -> 8, 10.5 -> 11)
+    assert action_level_name(7.45, classify_on="rounded_int") == "Medium"
+    assert action_level_name(7.5, classify_on="rounded_int") == "High"
+    assert action_level_name(10.5, classify_on="rounded_int") == "Very High"
 
 
 def test_classify_on_raw_mode_strict_threshold() -> None:
@@ -197,7 +215,9 @@ def test_action_levels_and_verbatim_tables() -> None:
     """Verify action-band edges and verbatim Table 2 and Table 9 lookups."""
     assert action_level_name(1.0) == "Negligible"
     assert action_level_name(2.0) == "Low"
-    assert action_level_name(3.94) == "Low"
+    assert action_level_name(3.49) == "Low"
+    assert action_level_name(3.5) == "Medium"
+    assert action_level_name(3.94, classify_on="rounded_1dp") == "Low"
     assert action_level_name(3.96, classify_on="rounded_1dp") == "Medium"
     assert action_level_name(3.96, classify_on="raw") == "Low"
     assert action_level_index(11.0) == 4

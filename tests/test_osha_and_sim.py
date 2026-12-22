@@ -54,6 +54,7 @@ def test_osha_subpart_l_m_and_r_classification() -> None:
     low_open = classify_osha_trigger(6.0, 10.0, 0.5, "roof_low", True, False)
     assert "29 CFR 1926.501(b)(4)" in low_open["clauses"]
     assert "29 CFR 1926.501(b)(10)" in low_open["clauses"]
+    assert any("warning-line +" in c for c in low_open["recommended_controls"])
 
     # Steel erection uses STRICT > 15 ft (4.5720 m) under 1926.760(a)(1)
     steel_at_15ft = classify_osha_trigger(4.5720, 0.0, 0.4, "steel_erection", False, False)
@@ -92,9 +93,10 @@ def test_tier2_monte_carlo_reproducibility_and_published_moments() -> None:
 
     summary = summarize_simulation(sim1)
     assert summary["n_scenarios"] == 5000
-    # Published Tier 2 benchmark: mean ~14.1%, SD ~4.7%
+    # Published Tier 2 benchmark: mean ~14.1%, SD ~4.7%, upward reclassification ~25.1%
     assert 13.5 <= summary["phi_mean_pct"] <= 14.7
     assert 4.3 <= summary["phi_sd_pct"] <= 5.3
+    assert 23.0 <= summary["reclassified_up_pct"] <= 27.5
     assert summary["phi_max_pct"] <= 40.0
     assert sum(summary["dominant_factor_share_pct"].values()) == pytest.approx(100.0, abs=0.2)
 
