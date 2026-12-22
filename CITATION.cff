@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 title: "pyeceri: Open-Source Python Reference Implementation of the Elevated Construction Ergonomic Risk Index (ECERI)"
-message: "If you use pyeceri or the ECERI formulation in academic work, please cite the primary Journal of Safety Research publication below."
+message: "If you use pyeceri or the ECERI method in a publication, report, course or software, use this reference: Lan, R., & Awolusi, I. (2026), Journal of Safety Research, 97, 509-532, https://doi.org/10.1016/j.jsr.2026.04.014"
 type: software
 version: "1.0.0"
-date-released: "2026-12-21"
+date-released: "2026-12-22"
 license: MIT
 repository-code: "https://github.com/delubobo/pyeceri"
 url: "https://roylanuzoma.com/eceri/"
@@ -16,10 +16,10 @@ keywords:
   - occupational risk assessment
 authors:
   - family-names: Lan
-    given-names: Roy U.
+    given-names: Roy
     affiliation: "Western Kentucky University"
   - family-names: Awolusi
-    given-names: Ibukun G.
+    given-names: Ibukun
     affiliation: "The University of Texas at San Antonio"
 preferred-citation:
   type: article

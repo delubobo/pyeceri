@@ -15,7 +15,7 @@ Standard postural screening tools like REBA evaluate joint angles on flat, stabl
 
 ## 30-Second Quickstart
 
-Install from PyPI (once v1.0.0 is published) or directly from GitHub:
+Install from PyPI or directly from GitHub:
 
 ```bash
 pip install pyeceri
@@ -132,7 +132,7 @@ print(summary["phi_mean_pct"], summary["phi_sd_pct"], summary["reclassified_up_p
 ## Companion Field Artifacts (`examples/`)
 
 - **`examples/ECERI_JHA_Calculator.xlsx`**: Macro-free 3-sheet Excel workbook containing live ECERI formulas (verified to `< 1e-12` parity against `pyeceri`), strict incomplete-input blocking, conditional action-band formatting, active input dropdown validations, live `classify_on` and OSHA 6 ft height-gate toggles, a live Metric / U.S. Imperial unit selector, a 4-row modeled mitigation what-if table, a horizontal decomposition chart, printable JHA sign-off block, OSHA Subpart L/M/R review prompts, and passwordless formula-cell protection (cream input cells unlocked and selectable).
-- **`examples/ECERI_Field_Reference_Sheet.pdf`**: Printable 1-page US Letter (`8.5 x 11 in`) laminated field reference and control sheet featuring a field safety pre-check and recording block, mathematical typesetting, Fig. 14 driver breakdown bar, dual-unit Metric/U.S. Imperial quick-lookup anchors (main effects only), Table 2 surface scale, Table 9 control matrix, OSHA Subpart L/M/R review triggers, clickable links, and a scannable DOI QR code.
+- **`examples/ECERI_Field_Reference_Sheet.pdf`**: Printable two-sided US Letter (`8.5 x 11 in`) sheet. The front is for use on site: a fall-protection check, a measuring diagram with boxes to write in, metric and U.S. customary scales for each condition (main effects only), the Table 2 surface ratings, the Table 9 controls, and a QR code to the web calculator. The back gives the equations, the Fig. 14 worked example, OSHA Subpart L/M/R review prompts, and a QR code to the paper.
 
 ### Scope and Safety Notice
 
@@ -142,7 +142,7 @@ print(summary["phi_mean_pct"], summary["phi_sd_pct"], summary["reclassified_up_p
 
 ## How to Cite
 
-GitHub renders machine-readable citations directly from [`CITATION.cff`](CITATION.cff). Please cite the primary *Journal of Safety Research* paper when using `pyeceri` in publications, coursework, or safety software:
+GitHub renders machine-readable citations directly from [`CITATION.cff`](CITATION.cff). ECERI was introduced and tested in the paper below. If you use `pyeceri` in a publication, report, course or software, use this reference:
 
 ### BibTeX
 

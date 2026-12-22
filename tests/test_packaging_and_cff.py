@@ -30,9 +30,9 @@ def test_citation_cff_schema_and_exact_publication_metadata() -> None:
     authors = data["authors"]
     assert len(authors) == 2
     assert authors[0]["family-names"] == "Lan"
-    assert authors[0]["given-names"] == "Roy U."
+    assert authors[0]["given-names"] == "Roy"
     assert authors[1]["family-names"] == "Awolusi"
-    assert authors[1]["given-names"] == "Ibukun G."
+    assert authors[1]["given-names"] == "Ibukun"
 
     pref = data["preferred-citation"]
     assert pref["type"] == "article"

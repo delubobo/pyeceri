@@ -4,7 +4,7 @@ Provides standalone fall-protection review prompts and guardrail height
 compliance checks aligned with U.S. construction standards:
   - 29 CFR 1926.451(g) (Subpart L): Scaffolds > 10 ft (3.0480 m); erection/dismantling per (g)(2)
   - 29 CFR 1926.501(b)(1) (Subpart M): Unprotected sides and edges >= 6 ft (1.8288 m)
-  - 29 CFR 1926.501(b)(4) (Subpart M): Holes > 6 ft fall-through (i); rated covers/toeboards (ii)/(iii)
+  - 29 CFR 1926.501(b)(4) (Subpart M): Holes > 6 ft fall-through (i); rated covers at any height (ii)/(iii)
   - 29 CFR 1926.501(b)(10) (Subpart M): Low-slope roofs (<= 4:12 pitch) >= 6 ft (1.8288 m)
   - 29 CFR 1926.501(b)(11) (Subpart M): Steep roofs (> 4:12 pitch, > 18.4349 deg) >= 6 ft
   - 29 CFR 1926.502(b)(1) (Subpart M): Guardrail top rail 42 +/- 3 in (0.9906 to 1.1430 m; >45 in conditional)
